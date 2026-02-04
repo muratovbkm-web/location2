@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Музей Боевой славы: Игорь Шило</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap');
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .artifact-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .found {
+            filter: grayscale(0) !important;
+            border-color: #10b981 !important;
+            background-color: #ecfdf5 !important;
+            transform: scale(1.05);
+        }
+        .error-art {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+            filter: grayscale(0) !important;
+        }
+        .locked {
+            filter: grayscale(1);
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="py-6 px-4">
+
+    <div class="max-w-3xl mx-auto">
+        <!-- HEADER -->
+        <header class="text-center mb-8">
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-900 mb-2">Локация: Игорь Дмитриевич Шило</h1>
+            <p class="text-slate-500 italic text-sm md:text-base">Поисковой маршрут «Человек с большой буквы»</p>
+        </header>
+
+        <div id="app-container">
+            
+            <!-- STEP 1: INTRO VIDEO -->
+            <section id="step-1" class="bg-white p-6 md:p-8 rounded-3xl shadow-xl border border-slate-200 text-center fade-in">
+                <div class="mb-4">
+                    <span class="bg-amber-100 text-amber-700 px-4 py-1 rounded-full text-xs font-bold tracking-widest uppercase">Обязательно к просмотру</span>
+                </div>
+                <h2 class="text-xl font-bold mb-6">Перед началом задания посмотрите видео об Игоре Шило</h2>
+                
+                <div class="relative group mb-8">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-red-600 to-amber-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+                    <a href="https://drive.google.com/file/d/19DIc9xCO4W16TC-zImCrjuS3-vzhntHP/view?usp=sharing" 
+                       target="_blank"
+                       id="watch-video-btn"
+                       class="relative flex items-center justify-center px-8 py-5 bg-white border-2 border-red-600 text-red-600 font-bold rounded-2xl hover:bg-red-50 transition-all">
+                        <svg class="w-8 h-8 mr-3" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/></svg>
+                        СМОТРЕТЬ ВИДЕО ИСТОРИЮ
+                    </a>
+                </div>
+
+                <button id="start-quest-btn" onclick="startQuest()" class="hidden w-full py-4 bg-slate-900 text-white rounded-xl font-bold hover:bg-black transition-all shadow-lg fade-in">
+                    ПЕРЕЙТИ К ЗАДАНИЮ
+                </button>
+            </section>
+
+            <!-- STEP 2: ARTIFACT QUIZ GAME -->
+            <section id="step-2" class="hidden space-y-6 fade-in">
+                <!-- Artifacts Visual Progress -->
+                <div class="bg-white p-4 rounded-3xl shadow-md border border-slate-200 flex justify-around items-center">
+                    <div id="art-0" class="artifact-card locked p-2 rounded-xl border border-slate-200 flex flex-col items-center">
+                        <span class="text-2xl">📐</span>
+                    </div>
+                    <div id="art-1" class="artifact-card locked p-2 rounded-xl border border-slate-200 flex flex-col items-center">
+                        <span class="text-2xl">🎸</span>
+                    </div>
+                    <div id="art-2" class="artifact-card locked p-2 rounded-xl border border-slate-200 flex flex-col items-center">
+                        <span class="text-2xl">🏔️</span>
+                    </div>
+                    <div id="art-3" class="artifact-card locked p-2 rounded-xl border border-slate-200 flex flex-col items-center">
+                        <span class="text-2xl">🎖️</span>
+                    </div>
+                    <div id="art-4" class="artifact-card locked p-2 rounded-xl border border-slate-200 flex flex-col items-center">
+                        <span class="text-2xl">🏛️</span>
+                    </div>
+                </div>
+
+                <!-- Current Question Card -->
+                <div class="bg-white p-6 md:p-8 rounded-3xl shadow-lg border border-slate-200">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-xs font-bold text-blue-600 uppercase tracking-widest">Вопрос <span id="q-num">1</span> из 5</span>
+                        <span id="score" class="text-slate-400 font-bold text-sm">Прогресс: 0/5</span>
+                    </div>
+                    
+                    <div id="quiz-container">
+                        <h3 id="question-text" class="text-lg font-bold text-slate-800 mb-6 leading-tight"></h3>
+                        <div id="options-grid" class="grid gap-3">
+                            <!-- Options will be injected here -->
+                        </div>
+                    </div>
+
+                    <div id="feedback" class="hidden mt-6 p-4 rounded-xl text-center font-bold text-sm"></div>
+                    
+                    <button id="next-btn" onclick="nextQuestion()" class="hidden w-full mt-6 py-4 bg-slate-900 text-white rounded-xl font-bold hover:bg-black transition-all">
+                        Далее
+                    </button>
+                </div>
+            </section>
+
+            <!-- STEP 3: SUCCESS (PERFECT SCORE) -->
+            <section id="step-3" class="hidden bg-white p-8 rounded-3xl shadow-2xl border-t-8 border-green-500 text-center fade-in">
+                <div class="mb-6">
+                    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-12 h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-2 text-slate-900">Вы успешно завершили поиск!</h2>
+                    <p class="text-slate-600 text-sm md:text-base">Все 5 артефактов найдены без ошибок. Вы отлично изучили историю героя!</p>
+                </div>
+
+                <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 mb-8 text-left">
+                    <p class="text-xs font-bold text-slate-400 mb-2 uppercase tracking-widest">Следующая точка маршрута</p>
+                    <h4 class="font-bold text-lg mb-4">Видео о следующей локации:</h4>
+                    
+                    <a href="https://drive.google.com/file/d/18XZ6gVd9853AwX5R2BPz3wNZQb0w7kxc/view?usp=sharing" 
+                       target="_blank"
+                       class="flex items-center justify-between w-full p-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all group">
+                        <div class="flex items-center">
+                            <svg class="w-8 h-8 mr-3 text-blue-200" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/></svg>
+                            <div class="flex flex-col text-left">
+                                <span class="font-bold uppercase tracking-tight text-xs opacity-80">СЛЕДУЮЩАЯ ЛОКАЦИЯ</span>
+                                <span class="font-bold uppercase tracking-tight text-sm">ПОСМОТРЕТЬ ВИДЕОРОЛИК</span>
+                            </div>
+                        </div>
+                        <svg class="w-5 h-5 opacity-50 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </a>
+                </div>
+            </section>
+
+            <!-- STEP 4: RETRY (IF MISTAKES MADE) -->
+            <section id="step-retry" class="hidden bg-white p-8 rounded-3xl shadow-2xl border-t-8 border-red-500 text-center fade-in">
+                <div class="mb-6">
+                    <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-12 h-12 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-2 text-slate-900">Поиск не завершен</h2>
+                    <p class="text-slate-600 mb-6">К сожалению, в ответах были допущены ошибки. Чтобы получить доступ к следующему этапу, необходимо пройти викторину идеально.</p>
+                </div>
+
+                <button onclick="restartQuiz()" class="w-full py-4 bg-red-600 text-white rounded-xl font-bold hover:bg-red-700 transition-all shadow-lg">
+                    ПОПРОБОВАТЬ СНОВА
+                </button>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "В каком школьном предмете Игорь Шило проявлял особый талант, учась на «хорошо» и «отлично»?",
+                options: ["История", "Математика", "Физическая культура", "Литература"],
+                correct: 1,
+                artifactIdx: 0,
+                fact: "Учителя вспоминали его как вдумчивого ученика с логическим складом ума."
+            },
+            {
+                question: "Какое творческое увлечение было у Игоря Шило?",
+                options: ["Рисование красками", "Игра на гитаре", "Занятия в театральном кружке", "Скульптура"],
+                correct: 1,
+                artifactIdx: 1,
+                fact: "Игорь очень любил читать и виртуозно владел гитарой."
+            },
+            {
+                question: "В какую страну в 1985 году Игорь Дмитриевич отправился добровольцем?",
+                options: ["Германия", "Венгрия", "Афганистан", "Чехословакия"],
+                correct: 2,
+                artifactIdx: 2,
+                fact: "Он принял участие в семи сложнейших боевых операциях за 11 месяцев службы."
+            },
+            {
+                question: "Какую высокую государственную награду Игорь Шило получил дважды (второй раз — посмертно)?",
+                options: ["Орден Мужества", "Медаль «За отвагу»", "Орден Красной Звезды", "Герой Советского Союза"],
+                correct: 2,
+                artifactIdx: 3,
+                fact: "Второй орден был присвоен ему в сентябре 1986 года."
+            },
+            {
+                question: "Как называется место в нашем городе, куда приходят люди почтить память героям?",
+                options: ["Аллея памяти", "Памятник-бюст", "Аллея деревьев", "Вечный огонь"],
+                correct: 0,
+                artifactIdx: 4,
+                fact: "В Костанае под названием «Аллея памяти» подразумевается центральная часть Парка Победы."
+            }
+        ];
+
+        let currentQ = 0;
+        let foundCount = 0;
+        let hasErrors = false;
+
+        // Слушатель нажатия на видео - показывает кнопку задания
+        document.getElementById('watch-video-btn').addEventListener('click', function() {
+            setTimeout(() => {
+                const btn = document.getElementById('start-quest-btn');
+                btn.classList.remove('hidden');
+            }, 1500); // Появится через 1.5 секунды после клика по видео
+        });
+
+        function startQuest() {
+            document.getElementById('step-1').classList.add('hidden');
+            document.getElementById('step-2').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function restartQuiz() {
+            currentQ = 0;
+            foundCount = 0;
+            hasErrors = false;
+            
+            // Сброс визуальных индикаторов артефактов
+            for(let i=0; i<5; i++) {
+                const art = document.getElementById(`art-${i}`);
+                art.className = "artifact-card locked p-2 rounded-xl border border-slate-200 flex flex-col items-center";
+            }
+            
+            document.getElementById('score').innerText = `Прогресс: 0/5`;
+            document.getElementById('step-retry').classList.add('hidden');
+            document.getElementById('step-2').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const data = quizData[currentQ];
+            document.getElementById('q-num').innerText = currentQ + 1;
+            document.getElementById('question-text').innerText = data.question;
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = '';
+            
+            data.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 bg-slate-50 border border-slate-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all font-medium text-sm md:text-base";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(idx);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIdx) {
+            const data = quizData[currentQ];
+            const feedback = document.getElementById('feedback');
+            const nextBtn = document.getElementById('next-btn');
+            const btns = document.getElementById('options-grid').querySelectorAll('button');
+            const artIcon = document.getElementById(`art-${data.artifactIdx}`);
+            
+            btns.forEach(b => b.disabled = true);
+            feedback.classList.remove('hidden');
+            
+            if (selectedIdx === data.correct) {
+                feedback.className = "mt-6 p-4 rounded-xl text-center font-bold text-sm bg-green-100 text-green-700";
+                feedback.innerText = "Верно! Артефакт найден. " + data.fact;
+                btns[selectedIdx].classList.add('border-green-500', 'bg-green-50');
+                
+                artIcon.classList.remove('locked');
+                artIcon.classList.add('found');
+                foundCount++;
+            } else {
+                hasErrors = true;
+                feedback.className = "mt-6 p-4 rounded-xl text-center font-bold text-sm bg-red-100 text-red-700";
+                feedback.innerText = "Ошибка. Вы ответили неверно. Посмотрите видео еще раз внимательнее.";
+                btns[selectedIdx].classList.add('border-red-500', 'bg-red-50');
+                btns[data.correct].classList.add('border-green-500', 'bg-green-50');
+                
+                artIcon.classList.remove('locked');
+                artIcon.classList.add('error-art');
+            }
+            
+            document.getElementById('score').innerText = `Прогресс: ${currentQ + 1}/5`;
+            nextBtn.classList.remove('hidden');
+            if (currentQ === quizData.length - 1) {
+                nextBtn.innerText = "Завершить маршрут";
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQ < quizData.length - 1) {
+                currentQ++;
+                loadQuestion();
+            } else {
+                document.getElementById('step-2').classList.add('hidden');
+                if (hasErrors) {
+                    document.getElementById('step-retry').classList.remove('hidden');
+                } else {
+                    document.getElementById('step-3').classList.remove('hidden');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
